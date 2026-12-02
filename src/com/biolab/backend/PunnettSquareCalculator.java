@@ -6,6 +6,20 @@ import java.util.Map;
 public class PunnettSquareCalculator {
 
     public Map<String, Integer> calculateMonohybrid(char p1Allele1, char p1Allele2, char p2Allele1, char p2Allele2) {
+        String[][] square = calculatePunnettSquare(p1Allele1, p1Allele2, p2Allele1, p2Allele2);
+
+        Map<String, Integer> genotypeCounts = new LinkedHashMap<>();
+        for (String[] row : square) {
+            for (String genotype : row) {
+                genotypeCounts.put(genotype, genotypeCounts.getOrDefault(genotype, 0) + 1);
+            }
+        }
+
+        return genotypeCounts;
+    }
+
+    public String[][] calculatePunnettSquare(
+            char p1Allele1, char p1Allele2, char p2Allele1, char p2Allele2) {
         validateAllele(p1Allele1);
         validateAllele(p1Allele2);
         validateAllele(p2Allele1);
@@ -14,18 +28,17 @@ public class PunnettSquareCalculator {
         validateSameGene(p1Allele1, p2Allele1);
         validateSameGene(p1Allele1, p2Allele2);
 
-        Map<String, Integer> genotypeCounts = new LinkedHashMap<>();
         char[] parent1 = {p1Allele1, p1Allele2};
         char[] parent2 = {p2Allele1, p2Allele2};
+        String[][] square = new String[2][2];
 
-        for (char a1 : parent1) {
-            for (char a2 : parent2) {
-                String genotype = formatGenotype(a1, a2);
-                genotypeCounts.put(genotype, genotypeCounts.getOrDefault(genotype, 0) + 1);
+        for (int row = 0; row < parent2.length; row++) {
+            for (int column = 0; column < parent1.length; column++) {
+                square[row][column] = formatGenotype(parent1[column], parent2[row]);
             }
         }
 
-        return genotypeCounts;
+        return square;
     }
 
     private void validateAllele(char allele) {
